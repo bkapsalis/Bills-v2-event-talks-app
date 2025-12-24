@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+        header {
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            color: #444;
+        }
+        header p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 1.1em;
+        }
+        #search-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        #search-input {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        #search-input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0,123,255,0.2);
+        }
+        .schedule {
+            list-style: none;
+            padding: 0;
+        }
+        .schedule-item {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 20px 0;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .time {
+            flex: 0 0 120px;
+            font-weight: bold;
+            color: #007bff;
+            font-size: 1.1em;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .details h3 {
+            margin: 0 0 5px;
+            font-size: 1.4em;
+        }
+        .speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .categories {
+            margin-top: 10px;
+        }
+        .category {
+            display: inline-block;
+            background: #e0e0e0;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+        .break {
+            color: #888;
+            font-style: italic;
+        }
+        .break .details h3 {
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .schedule-item {
+                flex-direction: column;
+            }
+            .time {
+                flex-basis: auto;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Tech Talks Today</h1>
+            <p>A one-day virtual conference for the tech community.</p>
+        </header>
+
+        <div id="search-container">
+            <input type="text" id="search-input" placeholder="Search by category (e.g., AI, Web)">
+        </div>
+
+        <ul class="schedule" id="schedule-list">
+            <!-- Schedule will be dynamically generated here -->
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const scheduleList = document.getElementById('schedule-list');
+            const searchInput = document.getElementById('search-input');
+            let allTalks = [];
+
+            const fetchTalks = async () => {
+                try {
+                    const response = await fetch('talks.json');
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    allTalks = await response.json();
+                    renderSchedule(allTalks);
+                } catch (error) {
+                    scheduleList.innerHTML = `<p style="color:red; text-align:center;">Error loading talks: ${error.message}</p>`;
+                }
+            };
+
+            const formatTime = (date) => {
+                return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            };
+
+            const renderSchedule = (talks) => {
+                scheduleList.innerHTML = '';
+                let currentTime = new Date();
+                currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+                talks.forEach((talk, index) => {
+                    const startTime = new Date(currentTime);
+                    const endTime = new Date(startTime.getTime() + talk.duration * 60000);
+
+                    // Render the talk
+                    const talkItem = document.createElement('li');
+                    talkItem.className = 'schedule-item';
+                    talkItem.innerHTML = `
+                        <div class="time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                        <div class="details">
+                            <h3>${talk.title}</h3>
+                            <p class="speakers">${talk.speakers.join(', ')}</p>
+                            <p>${talk.description}</p>
+                            <div class="categories">
+                                ${talk.categories.map(cat => `<span class="category">${cat}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                    scheduleList.appendChild(talkItem);
+
+                    currentTime = endTime;
+
+                    // Add breaks
+                    if (index === 2) { // Lunch break after 3rd talk
+                        const breakStartTime = new Date(currentTime);
+                        const breakEndTime = new Date(breakStartTime.getTime() + 60 * 60000);
+                        const breakItem = document.createElement('li');
+                        breakItem.className = 'schedule-item break';
+                        breakItem.innerHTML = `
+                            <div class="time">${formatTime(breakStartTime)} - ${formatTime(breakEndTime)}</div>
+                            <div class="details"><h3>Lunch Break</h3></div>
+                        `;
+                        scheduleList.appendChild(breakItem);
+                        currentTime = breakEndTime;
+                    } else if (index < talks.length - 1) { // Transition break
+                        const breakStartTime = new Date(currentTime);
+                        const breakEndTime = new Date(breakStartTime.getTime() + 10 * 60000);
+                         const breakItem = document.createElement('li');
+                        breakItem.className = 'schedule-item break';
+                        breakItem.innerHTML = `
+                            <div class="time">${formatTime(breakStartTime)} - ${formatTime(breakEndTime)}</div>
+                            <div class="details"><h3>Transition</h3></div>
+                        `;
+                        scheduleList.appendChild(breakItem);
+                        currentTime = breakEndTime;
+                    }
+                });
+            };
+
+            const filterTalks = () => {
+                const query = searchInput.value.toLowerCase().trim();
+                if (query === '') {
+                    renderSchedule(allTalks);
+                    return;
+                }
+                const filteredTalks = allTalks.filter(talk => 
+                    talk.categories.some(cat => cat.toLowerCase().includes(query))
+                );
+                renderSchedule(filteredTalks);
+            };
+
+            searchInput.addEventListener('input', filterTalks);
+            fetchTalks();
+        });
+    </script>
+
+</body>
+</html>

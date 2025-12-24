@@ -1,0 +1,44 @@
+[
+  {
+    "title": "The Future of Artificial Intelligence",
+    "speakers": ["Dr. Evelyn Reed"],
+    "categories": ["AI", "Machine Learning"],
+    "duration": 60,
+    "description": "A deep dive into the latest advancements in AI and what we can expect in the coming years."
+  },
+  {
+    "title": "Building Scalable Web Applications",
+    "speakers": ["John Smith", "Jane Doe"],
+    "categories": ["Web Development", "Scalability"],
+    "duration": 60,
+    "description": "Learn the best practices for designing and building web applications that can handle millions of users."
+  },
+  {
+    "title": "Cybersecurity in a Post-Quantum World",
+    "speakers": ["Dr. Alex Chen"],
+    "categories": ["Cybersecurity", "Quantum Computing"],
+    "duration": 60,
+    "description": "An exploration of the new security challenges and opportunities that will arise with the advent of quantum computing."
+  },
+  {
+    "title": "The Rise of Serverless Architectures",
+    "speakers": ["Maria Garcia"],
+    "categories": ["Serverless", "Cloud Computing"],
+    "duration": 60,
+    "description": "Discover how serverless architectures can help you build and deploy applications faster and more efficiently."
+  },
+  {
+    "title": "Data Science for Social Good",
+    "speakers": ["Dr. David Lee", "Dr. Sarah Kim"],
+    "categories": ["Data Science", "Social Impact"],
+    "duration": 60,
+    "description": "A look at how data science is being used to address some of the world's most pressing social and environmental problems."
+  },
+  {
+    "title": "The Ethics of AI",
+    "speakers": ["Professor Eleanor Vance"],
+    "categories": ["AI", "Ethics"],
+    "duration": 60,
+    "description": "A critical discussion on the ethical considerations and societal impact of artificial intelligence."
+  }
+]
